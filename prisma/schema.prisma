@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String         @id @default(cuid())
+  openid      String         @unique
+  nickName    String         @default("星河队长")
+  avatarUrl   String         @default("")
+  createdAt   DateTime       @default(now())
+  lastLoginAt DateTime       @default(now())
+  account     PlayerAccount?
+}
+
+model PlayerAccount {
+  userId             String   @id
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cores              Int      @default(120)
+  stamina            Int      @default(30)
+  staminaMax         Int      @default(30)
+  staminaUpdatedAt   DateTime @default(now())
+  currentLevel       Int      @default(1)
+  maxClearedLevel    Int      @default(0)
+  totalStars         Int      @default(0)
+  endlessBestWave    Int      @default(0)
+  endlessCurrentWave Int      @default(1)
+  endlessGroupJson   String   @default("[]")
+  tutorialCompleted  Boolean  @default(false)
+  trackedMissionId   String?
+  updatedAt          DateTime @updatedAt
+}
+
+model LevelRecord {
+  id             String    @id @default(cuid())
+  userId         String
+  level          Int
+  bestStars      Int       @default(0)
+  clearCount     Int       @default(0)
+  firstClearedAt DateTime?
+  adUnlocked     Boolean   @default(false)
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, level])
+  @@index([userId])
+}
+
+model SceneUnlock {
+  id           String   @id @default(cuid())
+  userId       String
+  sceneId      String
+  unlockMethod String   @default("progress")
+  unlockedAt   DateTime @default(now())
+
+  @@unique([userId, sceneId])
+  @@index([userId])
+}
+
+model InventoryItem {
+  id        String   @id @default(cuid())
+  userId    String
+  itemType  String
+  itemId    String
+  quantity  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId, itemType])
+}
+
+model DropPity {
+  id         String   @id @default(cuid())
+  userId     String
+  level      Int
+  materialId String
+  missCount  Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, level, materialId])
+  @@index([userId])
+}
+
+model BuildingState {
+  id              String    @id @default(cuid())
+  userId          String
+  buildingId      String
+  level           Int       @default(0)
+  status          String    @default("locked")
+  upgradeEndAt    DateTime?
+  prodLastClaimAt DateTime?
+  craftQueueJson  String    @default("[]")
+  dailyCraftJson  String    @default("{}")
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, buildingId])
+  @@index([userId])
+}
+
+model MissionState {
+  id          String    @id @default(cuid())
+  userId      String
+  missionId   String
+  periodKey   String
+  category    String
+  progress    Int       @default(0)
+  target      Int
+  status      String    @default("active")
+  payloadJson String    @default("{}")
+  expiresAt   DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, missionId, periodKey])
+  @@index([userId, periodKey])
+}
+
+model BattleSession {
+  id          String    @id @default(cuid())
+  userId      String
+  mode        String
+  sceneId     String
+  levelOrWave Int
+  staminaCost Int
+  boosterId   String?
+  status      String    @default("playing")
+  requestId   String    @unique
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([userId, status])
+}
+
+model AdQuotaLog {
+  id         String   @id @default(cuid())
+  userId     String
+  adScene    String
+  dayKey     String
+  usedCount  Int      @default(0)
+  lastUsedAt DateTime @default(now())
+
+  @@unique([userId, adScene, dayKey])
+  @@index([userId, dayKey])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  userId       String
+  requestId    String
+  action       String
+  responseJson String
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, requestId])
+  @@index([createdAt])
+}
