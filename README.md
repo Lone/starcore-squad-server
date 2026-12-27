@@ -34,20 +34,26 @@ npm run sim:economy
 
 ## 生产部署 (`xhqb.chunziwang.com`)
 
-1. 服务器准备 Node.js 20+、PM2 与 Nginx（并配置好 `xhqb.chunziwang.com` HTTPS 证书）。
-2. 克隆仓库至 `/opt/xhqb/ant-server`，复制 `.env.example` 为 `.env` 并填入：
+1. 服务器准备 Node.js 22+、`systemd` 与 Nginx（SSL 证书位于 `/etc/nginx/ssl/xhqb.chunziwang.com_bundle.crt` 与 `.key`）。
+2. 克隆仓库至 `/opt/xhqb/ant-server`，创建数据目录 `/opt/xhqb/data`，复制 `.env.example` 为 `.env` 并填入：
    - `NODE_ENV=production`
-   - `DATABASE_URL="file:./prod.db"`
+   - `PORT=3180`
+   - `DATABASE_URL="file:/opt/xhqb/data/prod.db"`
    - `JWT_SECRET`（强随机字符串）
    - `WX_APP_ID` / `WX_APP_SECRET`
-   - `ENABLE_DEV_LOGIN=false`
-3. 安装 Nginx 配置：
+   - `ENABLE_DEV_LOGIN=false`（仅联调期可临时为 `true`，正式上线前必须关闭）
+3. 安装 `systemd` 服务：
    ```bash
-   sudo cp deploy/nginx-xhqb.chunziwang.com.conf /etc/nginx/sites-available/xhqb.chunziwang.com
-   sudo ln -s /etc/nginx/sites-available/xhqb.chunziwang.com /etc/nginx/sites-enabled/xhqb.chunziwang.com
+   sudo cp deploy/xhqb-server.service /etc/systemd/system/xhqb-server.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now xhqb-server
+   ```
+4. 安装 Nginx 配置：
+   ```bash
+   sudo cp deploy/nginx-xhqb.chunziwang.com.conf /etc/nginx/conf.d/xhqb.chunziwang.com.conf
    sudo nginx -t && sudo systemctl reload nginx
    ```
-4. 执行部署脚本：
+5. 后续更新部署：
    ```bash
    chmod +x deploy/deploy.sh
    ./deploy/deploy.sh

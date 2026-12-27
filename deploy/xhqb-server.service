@@ -1,0 +1,19 @@
+[Unit]
+Description=StarCore Squad (星河奇兵) V2.0 API Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/xhqb/ant-server
+EnvironmentFile=/opt/xhqb/ant-server/.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

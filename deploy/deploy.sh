@@ -15,11 +15,6 @@ npx prisma generate
 npx prisma db push --skip-generate
 npm run build
 
-if pm2 describe xhqb-server >/dev/null 2>&1; then
-  pm2 reload deploy/ecosystem.config.cjs --update-env
-else
-  pm2 start deploy/ecosystem.config.cjs
-fi
-
-pm2 save
+systemctl restart xhqb-server
+systemctl is-active --quiet xhqb-server
 echo "Deployed xhqb-server successfully."
